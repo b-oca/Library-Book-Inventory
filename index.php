@@ -15,7 +15,7 @@ $books = [];
 try {
     $stmt  = $pdo->query('SELECT id, title, genre, language, year_of_release, created_at
                           FROM books
-                          ORDER BY id DESC');   // newest first
+                          ORDER BY id ASC');   // newest first
     $books = $stmt->fetchAll();
 } catch (PDOException $e) {
     $error = 'Unable to load book records right now.';

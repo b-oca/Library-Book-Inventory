@@ -4,12 +4,13 @@
  * Every page does: require_once 'db.php';  and then uses $pdo.
  */
 
-$dbHost = 'localhost';
+$dbHost = '127.0.0.1';
+$dbPort = '3307';               // XAMPP MySQL port on this computer
 $dbName = 'library_inventory';
-$dbUser = 'root';   // XAMPP default
-$dbPass = '';       // XAMPP default (empty)
+$dbUser = 'root';               // XAMPP default
+$dbPass = '';                   // XAMPP default (empty)
 
-$dsn = "mysql:host={$dbHost};dbname={$dbName};charset=utf8mb4";
+$dsn = "mysql:host={$dbHost};port={$dbPort};dbname={$dbName};charset=utf8mb4";
 
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,   // throw errors as exceptions
