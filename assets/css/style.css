@@ -1,0 +1,33 @@
+/* Custom styles layered on top of Bootstrap 5 */
+
+body {
+    background-color: #f4f6f9;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: #212529;
+}
+
+.app-navbar {
+    background-color: #1f3a5f;
+}
+
+.app-navbar .nav-link.active {
+    font-weight: 600;
+    border-bottom: 2px solid #ffffff;
+}
+
+.card {
+    border: 0;
+    border-radius: 0.6rem;
+}
+
+.table thead th {
+    white-space: nowrap;
+}
+
+/* Keep the form comfortable on small screens */
+@media (max-width: 575.98px) {
+    main.container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
