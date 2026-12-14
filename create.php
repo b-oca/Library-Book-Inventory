@@ -24,8 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['language']        = trim($_POST['language'] ?? '');
     $old['year_of_release'] = trim($_POST['year_of_release'] ?? '');
 
-    // 2. Validate (the rules are in helpers.php, shared with edit.php).
-    $errors = validate_book($old);
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        $errors[] = 'Your form session expired or is invalid. Please try submitting again.';
+    } else {
+        // 2. Validate (the rules are in helpers.php, shared with edit.php).
+        $errors = validate_book($old);
+    }
 
     // 3. Insert only if there are no errors.
     if (empty($errors)) {
@@ -76,6 +80,7 @@ require 'header.php';
                     <?php endif; ?>
 
                     <form method="post" action="create.php" novalidate>
+                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <div class="mb-3">
                             <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="title" name="title"

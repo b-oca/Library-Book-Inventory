@@ -12,6 +12,10 @@ require_once 'helpers.php';
 
 // ---------- STEP 2: the confirmation form was submitted (POST) ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        redirect_with_message('error', 'Your delete request session expired or is invalid. Please try again.');
+    }
+
     $id = clean_id($_POST['id'] ?? '');
     if ($id === null) {
         redirect_with_message('error', 'Invalid book id.');
@@ -27,6 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // The id in the WHERE part makes sure ONLY this book is removed.
         $stmt = $pdo->prepare('DELETE FROM books WHERE id = :id');
         $stmt->execute([':id' => $id]);
+
+        if ($stmt->rowCount() === 0) {
+            redirect_with_message('error', 'That book was not found. It may have been deleted already.');
+        }
 
         redirect_with_message('success', 'Book "' . $book['title'] . '" was deleted.');
     } catch (PDOException $e) {
@@ -68,6 +76,8 @@ require 'header.php';
                     </div>
 
                     <dl class="book-details">
+                        <dt>Book ID</dt>
+                        <dd><?= (int) $book['id'] ?></dd>
                         <dt>Title</dt>
                         <dd><?= e($book['title']) ?></dd>
                         <dt>Genre</dt>
@@ -79,6 +89,7 @@ require 'header.php';
                     </dl>
 
                     <form method="post" action="delete.php" class="d-flex gap-2">
+                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="id" value="<?= (int) $book['id'] ?>">
                         <button type="submit" class="btn btn-danger">Yes, Delete</button>
                         <a href="index.php" class="btn btn-outline-secondary">Cancel</a>

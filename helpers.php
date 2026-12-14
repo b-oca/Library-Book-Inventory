@@ -94,3 +94,25 @@ function redirect_with_message(string $type, string $message, string $page = 'in
     header('Location: ' . $page);
     exit;
 }
+
+/**
+ * Return the per-session CSRF token, creating one if it does not exist yet.
+ */
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Verify a submitted CSRF token against the session token in constant time.
+ */
+function verify_csrf_token(?string $token): bool
+{
+    return isset($_SESSION['csrf_token'])
+        && is_string($token)
+        && hash_equals($_SESSION['csrf_token'], $token);
+}

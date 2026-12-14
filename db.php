@@ -5,7 +5,7 @@
  */
 
 $dbHost = '127.0.0.1';
-$dbPort = '3306';               // XAMPP MySQL port on this computer
+$dbPort = '3307';               // XAMPP MySQL port on this computer (change to 3306 if using default)
 $dbName = 'library_inventory';
 $dbUser = 'root';               // XAMPP default
 $dbPass = '';                   // XAMPP default (empty)

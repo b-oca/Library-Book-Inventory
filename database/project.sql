@@ -1,4 +1,4 @@
--- Library Book Inventory System - Laboratory 1 (CREATE and READ)
+-- Library Book Inventory System - Laboratory 2 (Full CRUD: CREATE, READ, UPDATE, DELETE)
 -- Import with phpMyAdmin (Import tab) or: mysql -u root < database/project.sql
 
 CREATE DATABASE IF NOT EXISTS library_inventory

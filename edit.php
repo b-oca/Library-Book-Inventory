@@ -12,9 +12,12 @@ $languages   = get_languages();
 $currentYear = (int) date('Y');
 $minYear     = 1000;
 
-// 1. Which book is being edited? The id comes from the address (edit.php?id=3).
-//    We never trust it, so check that it is a valid number first.
-$id = clean_id($_GET['id'] ?? '');
+// 1. Which book is being edited? Read id from POST on submit, or GET when opening the form.
+//    We never trust it, so check that it is a valid positive integer first.
+$rawId = $_SERVER['REQUEST_METHOD'] === 'POST'
+    ? ($_POST['id'] ?? $_GET['id'] ?? '')
+    : ($_GET['id'] ?? '');
+$id = clean_id($rawId);
 if ($id === null) {
     redirect_with_message('error', 'Invalid book id.');
 }
@@ -38,14 +41,18 @@ $old = [
     'year_of_release' => (string) $book['year_of_release'],
 ];
 
-// 4. The form was submitted (POST): read, validate, then update.
+// 4. The form was submitted (POST): verify CSRF, read, validate, then update.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old['title']           = trim($_POST['title'] ?? '');
     $old['genre']           = trim($_POST['genre'] ?? '');
     $old['language']        = trim($_POST['language'] ?? '');
     $old['year_of_release'] = trim($_POST['year_of_release'] ?? '');
 
-    $errors = validate_book($old);
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        $errors[] = 'Your form session expired or is invalid. Please try submitting again.';
+    } else {
+        $errors = validate_book($old);
+    }
 
     if (empty($errors)) {
         try {
@@ -97,6 +104,8 @@ require 'header.php';
                     <?php endif; ?>
 
                     <form method="post" action="edit.php?id=<?= $id ?>" novalidate>
+                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                        <input type="hidden" name="id" value="<?= $id ?>">
                         <div class="mb-3">
                             <label for="book_id" class="form-label">Book ID (cannot be changed)</label>
                             <input type="text" class="form-control" id="book_id" value="<?= $id ?>" disabled>
